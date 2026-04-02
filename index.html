@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JARVIS V2 — Dashboard Prof</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;800;900&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="backdrop-grid"></div>
+  <div class="backdrop-scanlines"></div>
+  <div class="backdrop-rings"></div>
+
+  <div id="loginOverlay" class="overlay active">
+    <div class="login-shell glass">
+      <div class="login-topline">STARK INDUSTRIES // SECURE ACCESS</div>
+      <div class="reactor">
+        <div class="reactor-core"></div>
+        <div class="reactor-ring ring-a"></div>
+        <div class="reactor-ring ring-b"></div>
+      </div>
+      <h1>J.A.R.V.I.S. V2</h1>
+      <p class="subtitle">Tableau de bord enseignant — interface tactique</p>
+      <div class="login-form">
+        <label for="passwordInput">Mot de passe</label>
+        <div class="login-row">
+          <input id="passwordInput" type="password" placeholder="Accès autorisé uniquement" />
+          <button id="loginBtn" class="primary-btn">Connexion</button>
+        </div>
+        <p class="helper">Mot de passe de démonstration dans le code : <strong>jarvis</strong></p>
+        <p id="loginError" class="error-text"></p>
+      </div>
+    </div>
+  </div>
+
+  <div id="bootOverlay" class="overlay boot hidden">
+    <div class="boot-shell">
+      <div class="boot-reactor"></div>
+      <div id="bootTitle" class="boot-title">Bienvenue M. Stark. Initialisation de JARVIS…</div>
+      <div id="bootLog" class="boot-log"></div>
+    </div>
+  </div>
+
+  <main id="app" class="app hidden">
+    <header class="topbar glass">
+      <div class="brand-wrap">
+        <div class="eyebrow">JARVIS OPERATING HUD // PROF MODE</div>
+        <h1>Dashboard Enseignant</h1>
+        <div class="subsystem-row">
+          <span class="status-chip online">SYSTÈME EN LIGNE</span>
+          <span class="status-chip">SYNC LOCALE ACTIVE</span>
+          <span id="weatherBadge" class="status-chip">MÉTÉO EN COURS…</span>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <div class="datetime-box glass-inner">
+          <div id="currentTime" class="time">--:--:--</div>
+          <div id="currentDate" class="date">--</div>
+        </div>
+        <div class="quick-actions">
+          <button id="toggleEditMode" class="small-btn">Mode édition</button>
+          <button id="openSettings" class="small-btn">Réglages</button>
+        </div>
+      </div>
+    </header>
+
+    <section class="hero-row">
+      <article class="hero-panel glass">
+        <div>
+          <div class="hero-kicker">INTERFACE QUOTIDIENNE</div>
+          <h2>Centre de contrôle professeur</h2>
+          <p>Vos infos clés, vos raccourcis, l’actualité, la F1 et un assistant IA regroupés dans une seule interface inspirée de JARVIS.</p>
+        </div>
+        <div class="hero-metrics">
+          <div class="metric glass-inner">
+            <span>Ville suivie</span>
+            <strong>Brienne-le-Château</strong>
+          </div>
+          <div class="metric glass-inner">
+            <span>Widgets actifs</span>
+            <strong id="widgetCount">0</strong>
+          </div>
+          <div class="metric glass-inner">
+            <span>Profil</span>
+            <strong>Professeur</strong>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <section id="widgetGrid" class="widget-grid">
+      <article class="widget glass span-4" data-widget="weather">
+        <div class="widget-header">
+          <h3>Météo locale</h3>
+          <span class="widget-tag">Brienne-le-Château (10500)</span>
+        </div>
+        <div id="weatherContent" class="weather-panel loading">Chargement météo…</div>
+      </article>
+
+      <article class="widget glass span-4" data-widget="agenda">
+        <div class="widget-header">
+          <h3>Planning rapide</h3>
+          <span class="widget-tag">Sauvegarde locale</span>
+        </div>
+        <div class="agenda-input-row">
+          <input id="agendaInput" type="text" placeholder="Ajouter une tâche ou un rappel du jour" />
+          <button id="addAgendaItem" class="primary-btn">Ajouter</button>
+        </div>
+        <div id="agendaList" class="agenda-list"></div>
+      </article>
+
+      <article class="widget glass span-4" data-widget="shortcuts">
+        <div class="widget-header">
+          <h3>Raccourcis</h3>
+          <div class="header-actions">
+            <button id="openShortcutModal" class="small-btn">+ Ajouter</button>
+          </div>
+        </div>
+        <div id="shortcutsGrid" class="shortcut-grid"></div>
+      </article>
+
+      <article class="widget glass span-8" data-widget="news">
+        <div class="widget-header">
+          <h3>Flux actualités</h3>
+          <span class="widget-tag">Espace • F1 • Comics</span>
+        </div>
+        <div class="topic-tabs">
+          <button class="topic-tab active" data-topic="space">Espace</button>
+          <button class="topic-tab" data-topic="f1">F1</button>
+          <button class="topic-tab" data-topic="comics">Comics</button>
+        </div>
+        <div class="news-shell">
+          <button id="prevNews" class="nav-btn">‹</button>
+          <div id="newsTrack" class="news-track loading">Chargement des actualités…</div>
+          <button id="nextNews" class="nav-btn">›</button>
+        </div>
+        <div id="newsIndicators" class="news-indicators"></div>
+      </article>
+
+      <article class="widget glass span-4" data-widget="calc">
+        <div class="widget-header">
+          <h3>Calculatrice</h3>
+          <span class="widget-tag">Opérationnelle</span>
+        </div>
+        <div class="calculator">
+          <input id="calcDisplay" class="calc-display" value="0" readonly />
+          <div class="calc-grid">
+            <button data-calc="AC" class="utility">AC</button>
+            <button data-calc="DEL" class="utility">DEL</button>
+            <button data-calc="(" class="utility">(</button>
+            <button data-calc=")" class="utility">)</button>
+            <button data-calc="7">7</button>
+            <button data-calc="8">8</button>
+            <button data-calc="9">9</button>
+            <button data-calc="/" class="operator">÷</button>
+            <button data-calc="4">4</button>
+            <button data-calc="5">5</button>
+            <button data-calc="6">6</button>
+            <button data-calc="*" class="operator">×</button>
+            <button data-calc="1">1</button>
+            <button data-calc="2">2</button>
+            <button data-calc="3">3</button>
+            <button data-calc="-" class="operator">−</button>
+            <button data-calc="0" class="wide">0</button>
+            <button data-calc=".">.</button>
+            <button data-calc="=" class="equals">=</button>
+            <button data-calc="+" class="operator">+</button>
+          </div>
+        </div>
+      </article>
+
+      <article class="widget glass span-4" data-widget="standings">
+        <div class="widget-header">
+          <h3>Championnats F1</h3>
+          <span id="f1RoundInfo" class="widget-tag">Saison actuelle</span>
+        </div>
+        <div class="topic-tabs slim">
+          <button class="standing-tab active" data-standings="drivers">Pilotes</button>
+          <button class="standing-tab" data-standings="constructors">Constructeurs</button>
+        </div>
+        <div id="standingsContent" class="standings-content loading">Chargement des classements…</div>
+      </article>
+
+      <article class="widget glass span-4" data-widget="notes">
+        <div class="widget-header">
+          <h3>Bloc-notes</h3>
+          <span class="widget-tag">Auto-save</span>
+        </div>
+        <textarea id="memoArea" class="memo-area" placeholder="Notes, idées de cours, rappels, listes…"></textarea>
+      </article>
+
+      <article class="widget glass span-8" data-widget="assistant">
+        <div class="widget-header">
+          <h3>Assistant IA</h3>
+          <span class="widget-tag">Prêt pour backend OpenAI</span>
+        </div>
+        <div class="assistant-warning glass-inner">
+          Pour une vraie conversation ChatGPT, branchez un backend sécurisé. Un exemple Node/Express est fourni dans le dossier.
+        </div>
+        <div id="chatMessages" class="chat-messages">
+          <div class="chat-message assistant">Bonjour Monsieur. Module conversationnel prêt. Le mode démonstration reste disponible tant que l’API n’est pas connectée.</div>
+        </div>
+        <form id="chatForm" class="chat-form">
+          <textarea id="chatInput" rows="3" placeholder="Posez votre question ici…"></textarea>
+          <div class="chat-actions">
+            <label class="toggle-inline">
+              <input id="useBackendToggle" type="checkbox" />
+              <span>Utiliser le backend</span>
+            </label>
+            <div class="chat-buttons">
+              <button type="button" id="demoResponseBtn" class="small-btn">Démo</button>
+              <button type="submit" class="primary-btn">Envoyer</button>
+            </div>
+          </div>
+        </form>
+      </article>
+    </section>
+  </main>
+
+  <div id="shortcutModal" class="modal hidden">
+    <div class="modal-panel glass">
+      <h3>Nouveau raccourci</h3>
+      <label>Nom</label>
+      <input id="shortcutName" type="text" placeholder="Pronote" />
+      <label>URL</label>
+      <input id="shortcutUrl" type="url" placeholder="https://..." />
+      <div class="modal-actions">
+        <button id="cancelShortcut" class="small-btn">Annuler</button>
+        <button id="saveShortcut" class="primary-btn">Enregistrer</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="settingsModal" class="modal hidden">
+    <div class="modal-panel glass settings-panel">
+      <h3>Réglages JARVIS</h3>
+      <label for="displayNameInput">Nom d’accueil</label>
+      <input id="displayNameInput" type="text" placeholder="M. Stark" />
+      <label for="backendUrlInput">URL backend IA</label>
+      <input id="backendUrlInput" type="url" placeholder="http://localhost:3000/api/chat" />
+      <label for="cityInput">Ville météo</label>
+      <input id="cityInput" type="text" placeholder="Brienne-le-Château 10500" />
+      <div class="toggle-row">
+        <label class="toggle-inline">
+          <input id="compactModeToggle" type="checkbox" />
+          <span>Mode compact</span>
+        </label>
+      </div>
+      <div class="modal-actions">
+        <button id="closeSettings" class="small-btn">Fermer</button>
+        <button id="saveSettings" class="primary-btn">Sauvegarder</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
